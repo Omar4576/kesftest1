@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kesf — Discover Azerbaijan</title>
+<link rel="stylesheet" href="css/main.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('auth-modal')">✕</button>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchAuthTab('login')">Daxil ol</button>
+      <button class="modal-tab" onclick="switchAuthTab('register')">Qeydiyyat</button>
+    </div>
+    <div id="auth-login" class="auth-form">
+      <h2 class="modal-title">Xoş gəlmisiniz</h2>
+      <p class="modal-sub">Hesabınıza daxil olun</p>
+      <input type="email" class="form-input" id="login-email" placeholder="E-poçt ünvanı">
+      <input type="password" class="form-input" id="login-pass" placeholder="Şifrə">
+      <div class="form-row">
+        <label class="checkbox-label"><input type="checkbox"> Məni xatırla</label>
+        <a href="#" class="form-link" onclick="showPage('forgot')">Şifrəmi unutdum</a>
+      </div>
+      <button class="btn-primary full-width" onclick="handleLogin()">Daxil ol</button>
+      <div class="divider"><span>və ya</span></div>
+      <button class="btn-outline full-width" onclick="handleGoogleLogin()">🔍 Google ilə daxil ol</button>
+      <p class="form-footer">Biznes sahibisiniz? <a href="#" onclick="showPage('business-login')">Biznes portalı →</a></p>
+    </div>
+    <div id="auth-register" class="auth-form hidden">
+      <h2 class="modal-title">Hesab yarat</h2>
+      <p class="modal-sub">Kəşfə başlamaq üçün qeydiyyatdan keçin</p>
+      <div class="form-row-2">
+        <input type="text" class="form-input" placeholder="Ad">
+        <input type="text" class="form-input" placeholder="Soyad">
+      </div>
+      <input type="email" class="form-input" placeholder="E-poçt ünvanı">
+      <input type="tel" class="form-input" placeholder="Telefon nömrəsi (+994...)">
+      <input type="password" class="form-input" placeholder="Şifrə">
+      <input type="password" class="form-input" placeholder="Şifrəni təkrarla">
+      <select class="form-input" id="reg-city">
+        <option value="">Şəhər seçin</option>
+        <option value="baku">Bakı</option>
+        <option value="ganja">Gəncə</option>
+        <option value="sheki">Şəki</option>
+        <option value="lankaran">Lənkəran</option>
+      </select>
+      <button class="btn-primary full-width" onclick="handleRegister()">Qeydiyyatdan keç</button>
+      <p class="form-footer">Artıq hesabınız var? <a href="#" onclick="switchAuthTab('login')">Daxil olun</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- BUSINESS LOGIN MODAL -->
+<div id="business-modal" class="modal-overlay hidden">
+  <div class="modal-box business-modal-box">
+    <button class="modal-close" onclick="closeModal('business-modal')">✕</button>
+    <div class="business-header">
+      <div class="biz-badge">BİZNES</div>
+      <h2 class="modal-title">Biznes Portalı</h2>
+      <p class="modal-sub">İşletmənizi idarə edin, rəyləri izləyin</p>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchBizTab('biz-login')">Giriş</button>
+      <button class="modal-tab" onclick="switchBizTab('biz-register')">Qeydiyyat</button>
+    </div>
+    <div id="biz-login" class="auth-form">
+      <input type="email" class="form-input" placeholder="Biznes e-poçtu">
+      <input type="password" class="form-input" placeholder="Şifrə">
+      <button class="btn-primary full-width" onclick="handleBusinessLogin()">Biznes Panelinə Daxil ol</button>
+    </div>
+    <div id="biz-register" class="auth-form hidden">
+      <input type="text" class="form-input" placeholder="İşletmə adı">
+      <select class="form-input">
+        <option value="">Kateqoriya seçin</option>
+        <option>Restoran</option>
+        <option>Kafe & Çayxana</option>
+        <option>Otel</option>
+        <option>Əyləncə</option>
+        <option>Gecə həyatı</option>
+        <option>Aktivliklər</option>
+        <option>Uşaq məkanları</option>
+        <option>Avtoyuma</option>
+        <option>Kino</option>
+        <option>İdman</option>
+      </select>
+      <input type="email" class="form-input" placeholder="Biznes e-poçtu">
+      <input type="tel" class="form-input" placeholder="Telefon">
+      <input type="text" class="form-input" placeholder="Ünvan">
+      <select class="form-input">
+        <option value="">Şəhər</option>
+        <option>Bakı</option><option>Gəncə</option><option>Şəki</option><option>Lənkəran</option>
+      </select>
+      <input type="password" class="form-input" placeholder="Şifrə">
+      <button class="btn-primary full-width" onclick="handleBusinessRegister()">İşletmə Qeydiyyatı</button>
+    </div>
+  </div>
+</div>
+
+<!-- WRITE REVIEW MODAL -->
+<div id="review-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('review-modal')">✕</button>
+    <h2 class="modal-title" id="review-place-name">Rəy yaz</h2>
+    <div class="star-selector">
+      <span>Qiymətləndirin:</span>
+      <div class="stars-input" id="stars-input">
+        <span class="star-opt" onclick="setRating(1)">★</span>
+        <span class="star-opt" onclick="setRating(2)">★</span>
+        <span class="star-opt" onclick="setRating(3)">★</span>
+        <span class="star-opt" onclick="setRating(4)">★</span>
+        <span class="star-opt" onclick="setRating(5)">★</span>
+      </div>
+    </div>
+    <input type="text" class="form-input" placeholder="Rəyinizin başlığı">
+    <textarea class="form-input form-textarea" placeholder="Təcrübənizi paylaşın... Bu məkan sizi necə hiss etdirdi? Nəyi tövsiyə edirsiniz?"></textarea>
+    <div class="form-row">
+      <label class="checkbox-label"><input type="checkbox"> Ailə ilə gəldim</label>
+      <label class="checkbox-label"><input type="checkbox"> Dostlarla gəldim</label>
+    </div>
+    <button class="btn-primary full-width" onclick="submitReview()">Rəyi göndər</button>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+<!-- ===== NAV ===== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" onclick="showPage('home')">
+      <div class="logo-mark">K</div>
+      <span class="logo-text">KESF</span>
+      <span class="logo-sub">MONO">AZ</span>
+    </a>
+    <div class="nav-search" id="nav-search">
+      <input type="text" class="nav-search-input" id="main-search" placeholder="Restoran, kafe, otel..." onkeyup="liveSearch(this.value)" onfocus="showSearchDropdown()" onblur="setTimeout(hideSearchDropdown,200)">
+      <select class="nav-city-select" id="nav-city" onchange="filterByCity(this.value)">
+        <option value="all">Bütün şəhərlər</option>
+        <option value="baku">Bakı</option>
+        <option value="ganja">Gəncə</option>
+        <option value="sheki">Şəki</option>
+        <option value="lankaran">Lənkəran</option>
+      </select>
+      <button class="nav-search-btn" onclick="doSearch()">Axtar</button>
+      <div id="search-dropdown" class="search-dropdown hidden"></div>
+    </div>
+    <div class="nav-links">
+      <a href="#" class="nav-link" onclick="showPage('explore')">Kəşf et</a>
+      <a href="#" class="nav-link" onclick="showPage('categories')">Kateqoriyalar</a>
+      <a href="#" class="nav-link" onclick="showPage('cities')">Şəhərlər</a>
+      <button class="nav-btn-outline" onclick="showModal('business-modal')">Biznes</button>
+      <button class="nav-btn-filled" id="auth-btn" onclick="showModal('auth-modal')">Daxil ol</button>
+      <div class="user-menu hidden" id="user-menu">
+        <div class="user-avatar" onclick="toggleUserDropdown()">
+          <span id="user-initials">?</span>
+        </div>
+        <div class="user-dropdown hidden" id="user-dropdown">
+          <a href="#" onclick="showPage('profile')">Profilim</a>
+          <a href="#" onclick="showPage('saved')">Saxlanılanlar</a>
+          <a href="#" onclick="showPage('my-reviews')">Rəylərim</a>
+          <hr>
+          <a href="#" onclick="logout()">Çıxış</a>
+        </div>
+      </div>
+    </div>
+    <button class="hamburger" onclick="toggleMobileNav()">☰</button>
+  </div>
+  <div class="mobile-nav hidden" id="mobile-nav">
+    <a href="#" onclick="showPage('explore');toggleMobileNav()">Kəşf et</a>
+    <a href="#" onclick="showPage('categories');toggleMobileNav()">Kateqoriyalar</a>
+    <a href="#" onclick="showPage('cities');toggleMobileNav()">Şəhərlər</a>
+    <a href="#" onclick="showModal('business-modal');toggleMobileNav()">Biznes</a>
+    <a href="#" onclick="showModal('auth-modal');toggleMobileNav()">Daxil ol</a>
+  </div>
+</nav>
+
+<!-- ===== PAGES ===== -->
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <!-- HERO -->
+  <section class="hero-section">
+    <div class="hero-bg-dots"></div>
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="version-dot">
+          <span class="dot-orange"></span>
+          <span class="dot-label">AZƏRBAYCANDA KƏŞFİYYAT</span>
+        </div>
+        <h1 class="hero-headline">Ən Yaxşı<br>Yerləri Tap</h1>
+        <p class="hero-sub">Bakıdan Lənkərana — restoran, kafe, otel, əyləncə məkanı. Əsl rəylər, əsl insanlar.</p>
+        <div class="hero-search-box">
+          <div class="hero-search-inner">
+            <div class="search-field">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="hero-search" placeholder="Nə axtarırsınız?" onkeyup="liveSearch(this.value)" onkeydown="if(event.key==='Enter')doHeroSearch()">
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-field">
+              <span class="search-icon">📍</span>
+              <select id="hero-city" class="search-city">
+                <option value="all">Bütün şəhərlər</option>
+                <option value="baku">Bakı</option>
+                <option value="ganja">Gəncə</option>
+                <option value="sheki">Şəki</option>
+                <option value="lankaran">Lənkəran</option>
+              </select>
+            </div>
+            <button class="search-btn" onclick="doHeroSearch()">Axtar</button>
+          </div>
+          <div class="hero-tags">
+            <span class="hero-tag" onclick="quickSearch('restoran')">🍽 Restoran</span>
+            <span class="hero-tag" onclick="quickSearch('çayxana')">🍵 Çayxana</span>
+            <span class="hero-tag" onclick="quickSearch('otel')">🏨 Otel</span>
+            <span class="hero-tag" onclick="quickSearch('kino')">🎬 Kino</span>
+            <span class="hero-tag" onclick="quickSearch('klub')">🎵 Klub</span>
+            <span class="hero-tag" onclick="quickSearch('uşaq')">🎢 Uşaqlar</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-terminal">
+          <div class="terminal-header">
+            <span class="t-dot" style="background:#d6d3d2"></span>
+            <span class="t-dot" style="background:#ef6f2e"></span>
+            <span class="t-dot" style="background:#b8b3b0"></span>
+            <span class="t-caption">kesf@azerbaijan ~ — canlı kəşf</span>
+          </div>
+          <div class="terminal-body" id="terminal-feed">
+            <div class="t-line"><span class="t-green">✓</span> <span class="t-muted">Sumakh Restaurant</span> — 4.8 ★ — Bakı</div>
+            <div class="t-line"><span class="t-green">✓</span> <span class="t-muted">Sehrli Təndir</span> — 4.7 ★ — Bakı</div>
+            <div class="t-line"><span class="t-green">✓</span> <span class="t-muted">Şəki Sarayı Oteli</span> — 4.6 ★ — Şəki</div>
+            <div class="t-line"><span class="t-orange">→</span> <span class="t-muted">3 yeni rəy əlavə edildi</span></div>
+            <div class="t-line"><span class="t-green">✓</span> <span class="t-muted">Pasifico Club</span> — 4.5 ★ — Bakı</div>
+            <div class="t-line"><span class="t-orange">→</span> <span class="t-muted">Gəncə: 24 məkan tapıldı</span></div>
+            <div class="t-cursor">█</div>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item"><span class="stat-num">2,400+</span><span class="stat-label">Məkan</span></div>
+          <div class="stat-item"><span class="stat-num">18,000+</span><span class="stat-label">Rəy</span></div>
+          <div class="stat-item"><span class="stat-num">4</span><span class="stat-label">Şəhər</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORY STRIP -->
+  <section class="cat-strip">
+    <div class="container">
+      <div class="cat-grid">
+        <div class="cat-card" onclick="showCategoryPage('restaurant')">
+          <div class="cat-icon">🍽</div>
+          <div class="cat-name">Restoranlar</div>
+          <div class="cat-count">480+ məkan</div>
+        </div>
+        <div class="cat-card" onclick="showCategoryPage('cafe')">
+          <div class="cat-icon">☕</div>
+          <div class="cat-name">Kafe & Çayxana</div>
+          <div class="cat-count">320+ məkan</div>
+        </div>
+        <div class="cat-card" onclick="showCategoryPage('hotel')">
+          <div class="cat-icon">🏨</div>
+          <div class="cat-name">Otellər</div>
+          <div class="cat-count">180+ məkan</div>
+        </div>
+        <div class="cat-card" onclick="showCategoryPage('nightlife')">
+          <div class="cat-icon">🎵</div>
+          <div class="cat-name">Gecə Həyatı</div>
+          <div class="cat-count">120+ məkan</div>
+        </div>
+        <div class="cat-card" onclick="showCategoryPage('kids')">
+          <div class="cat-icon">🎢</div>
+          <div class="cat-name">Uşaq Məkanları</div>
+          <div class="cat-count">90+ məkan</div>
+        </div>
+        <div class="cat-card" onclick="showCategoryPage('football')">
+          <div class="cat-icon">⚽</div>
+          <div class="cat-name">Futbol & İdman</div>
+          <div class="cat-count">75+ məkan</div>
+        </div>
+        <div class="cat-card" onclick="showCategoryPage('cinema')">
+          <div class="cat-icon">🎬</div>
+          <div class="cat-name">Kino</div>
+          <div class="cat-count">25+ məkan</div>
+        </div>
+        <div class="cat-card" onclick="showCategoryPage('carwash')">
+          <div class="cat-icon">🚗</div>
+          <div class="cat-name">Avtoyuma</div>
+          <div class="cat-count">150+ məkan</div>
+        </div>
+        <div class="cat-card" onclick="showCategoryPage('family')">
+          <div class="cat-icon">👨‍👩‍👧</div>
+          <div class="cat-name">Ailə Məkanları</div>
+          <div class="cat-count">200+ məkan</div>
+        </div>
+        <div class="cat-card" onclick="showCategoryPage('activities')">
+          <div class="cat-icon">🏄</div>
+          <div class="cat-name">Aktivliklər</div>
+          <div class="cat-count">140+ məkan</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PLACES -->
+  <section class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <div class="version-dot">
+          <span class="dot-orange"></span>
+          <span class="dot-label">SEÇILMIŞ MƏKANLAR</span>
+        </div>
+        <h2 class="section-title">Bu Həftə Trend</h2>
+        <a href="#" class="see-all" onclick="showPage('explore')">Hamısını gör →</a>
+      </div>
+      <div class="places-grid" id="featured-grid"></div>
+    </div>
+  </section>
+
+  <!-- CITIES SECTION -->
+  <section class="section-block cities-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="version-dot">
+          <span class="dot-orange"></span>
+          <span class="dot-label">ŞƏHƏRLƏRİMİZ</span>
+        </div>
+        <h2 class="section-title">Azərbaycanı Kəşf Et</h2>
+      </div>
+      <div class="cities-grid">
+        <div class="city-card city-baku" onclick="showCityPage('baku')">
+          <div class="city-overlay">
+            <div class="city-tag">PAYTAXT</div>
+            <h3 class="city-name">Bakı</h3>
+            <p class="city-desc">Xəzər sahilində müasir metropol</p>
+            <div class="city-stats">
+              <span>1,200+ məkan</span>
+              <span>·</span>
+              <span>Gecə həyatı</span>
+              <span>·</span>
+              <span>Rəstoran</span>
+            </div>
+            <div class="city-arrow">Kəşf et →</div>
+          </div>
+        </div>
+        <div class="city-card city-ganja" onclick="showCityPage('ganja')">
+          <div class="city-overlay">
+            <div class="city-tag">İKİNCİ ŞƏHƏR</div>
+            <h3 class="city-name">Gəncə</h3>
+            <p class="city-desc">Tarix və ənənənin qovşağı</p>
+            <div class="city-stats"><span>480+ məkan</span></div>
+            <div class="city-arrow">Kəşf et →</div>
+          </div>
+        </div>
+        <div class="city-card city-sheki" onclick="showCityPage('sheki')">
+          <div class="city-overlay">
+            <div class="city-tag">DAĞ ŞƏHƏRİ</div>
+            <h3 class="city-name">Şəki</h3>
+            <p class="city-desc">İpək yolunun qədim qonaqlığı</p>
+            <div class="city-stats"><span>220+ məkan</span></div>
+            <div class="city-arrow">Kəşf et →</div>
+          </div>
+        </div>
+        <div class="city-card city-lankaran" onclick="showCityPage('lankaran')">
+          <div class="city-overlay">
+            <div class="city-tag">CƏNUBİ ŞƏHƏR</div>
+            <h3 class="city-name">Lənkəran</h3>
+            <p class="city-desc">Subtropik cazibə, çay mədəniyyəti</p>
+            <div class="city-stats"><span>200+ məkan</span></div>
+            <div class="city-arrow">Kəşf et →</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP RATED -->
+  <section class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <div class="version-dot">
+          <span class="dot-orange"></span>
+          <span class="dot-label">ÜST REYTINQ</span>
+        </div>
+        <h2 class="section-title">Ən Yüksək Qiymətləndirilən</h2>
+        <a href="#" class="see-all" onclick="showPage('top-rated')">Hamısını gör →</a>
+      </div>
+      <div class="places-list" id="top-rated-list"></div>
+    </div>
+  </section>
+
+  <!-- RECENT REVIEWS -->
+  <section class="section-block reviews-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="version-dot">
+          <span class="dot-orange"></span>
+          <span class="dot-label">SON RƏYLƏR</span>
+        </div>
+        <h2 class="section-title">İnsanlar Nə Düşünür</h2>
+      </div>
+      <div class="reviews-grid" id="recent-reviews"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <div class="logo-mark">K</div>
+            <span class="logo-text">KESF</span>
+          </div>
+          <p>Azərbaycanda ən böyük yerli kəşfiyyat platforması. Əsl yerler, əsl rəylər.</p>
+          <div class="footer-social">
+            <a href="#">Instagram</a>
+            <a href="#">Facebook</a>
+            <a href="#">TikTok</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Kəşf et</h4>
+          <a href="#" onclick="showPage('explore')">Bütün Məkanlar</a>
+          <a href="#" onclick="showCityPage('baku')">Bakıda</a>
+          <a href="#" onclick="showCityPage('ganja')">Gəncədə</a>
+          <a href="#" onclick="showCityPage('sheki')">Şəkidə</a>
+          <a href="#" onclick="showCityPage('lankaran')">Lənkəranda</a>
+        </div>
+        <div class="footer-col">
+          <h4>Kateqoriyalar</h4>
+          <a href="#" onclick="showCategoryPage('restaurant')">Restoranlar</a>
+          <a href="#" onclick="showCategoryPage('cafe')">Kafeler</a>
+          <a href="#" onclick="showCategoryPage('hotel')">Otellər</a>
+          <a href="#" onclick="showCategoryPage('nightlife')">Gecə həyatı</a>
+          <a href="#" onclick="showCategoryPage('kids')">Uşaq məkanları</a>
+        </div>
+        <div class="footer-col">
+          <h4>Biznes</h4>
+          <a href="#" onclick="showModal('business-modal')">İşletmə əlavə et</a>
+          <a href="#" onclick="showPage('business-dashboard')">Biznes Paneli</a>
+          <a href="#" onclick="showPage('advertise')">Reklam</a>
+          <a href="#" onclick="showPage('about')">Haqqımızda</a>
+          <a href="#" onclick="showPage('contact')">Əlaqə</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 Kesf MMC. Bütün hüquqlar qorunur.</span>
+        <div class="footer-links">
+          <a href="#" onclick="showPage('privacy')">Gizlilik Siyasəti</a>
+          <a href="#" onclick="showPage('terms')">İstifadə Şərtləri</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- EXPLORE PAGE -->
+<div id="page-explore" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container">
+      <h1 class="page-title">Bütün Məkanları Kəşf Et</h1>
+      <p class="page-sub">Azerbaijan boyu <span id="explore-count">2,400+</span> məkan</p>
+    </div>
+  </div>
+  <div class="container explore-layout">
+    <div class="filter-sidebar">
+      <div class="filter-section">
+        <h3 class="filter-title">Şəhər</h3>
+        <div class="filter-options" id="city-filters">
+          <label class="filter-opt"><input type="checkbox" value="baku" onchange="applyFilters()" checked> Bakı <span class="filter-count">1,200</span></label>
+          <label class="filter-opt"><input type="checkbox" value="ganja" onchange="applyFilters()" checked> Gəncə <span class="filter-count">480</span></label>
+          <label class="filter-opt"><input type="checkbox" value="sheki" onchange="applyFilters()" checked> Şəki <span class="filter-count">220</span></label>
+          <label class="filter-opt"><input type="checkbox" value="lankaran" onchange="applyFilters()" checked> Lənkəran <span class="filter-count">200</span></label>
+        </div>
+      </div>
+      <div class="filter-section">
+        <h3 class="filter-title">Kateqoriya</h3>
+        <div class="filter-options" id="cat-filters">
+          <label class="filter-opt"><input type="checkbox" value="restaurant" onchange="applyFilters()"> Restoran</label>
+          <label class="filter-opt"><input type="checkbox" value="cafe" onchange="applyFilters()"> Kafe & Çayxana</label>
+          <label class="filter-opt"><input type="checkbox" value="hotel" onchange="applyFilters()"> Otel</label>
+          <label class="filter-opt"><input type="checkbox" value="nightlife" onchange="applyFilters()"> Gecə Həyatı</label>
+          <label class="filter-opt"><input type="checkbox" value="kids" onchange="applyFilters()"> Uşaq Məkanları</label>
+          <label class="filter-opt"><input type="checkbox" value="football" onchange="applyFilters()"> Futbol & İdman</label>
+          <label class="filter-opt"><input type="checkbox" value="cinema" onchange="applyFilters()"> Kino</label>
+          <label class="filter-opt"><input type="checkbox" value="carwash" onchange="applyFilters()"> Avtoyuma</label>
+          <label class="filter-opt"><input type="checkbox" value="family" onchange="applyFilters()"> Ailə Məkanları</label>
+          <label class="filter-opt"><input type="checkbox" value="activities" onchange="applyFilters()"> Aktivliklər</label>
+        </div>
+      </div>
+      <div class="filter-section">
+        <h3 class="filter-title">Qiymət</h3>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" value="budget" onchange="applyFilters()"> ₼ Ucuz</label>
+          <label class="filter-opt"><input type="checkbox" value="mid" onchange="applyFilters()"> ₼₼ Orta</label>
+          <label class="filter-opt"><input type="checkbox" value="premium" onchange="applyFilters()"> ₼₼₼ Premium</label>
+        </div>
+      </div>
+      <div class="filter-section">
+        <h3 class="filter-title">Reytinq</h3>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="radio" name="rating" value="4.5" onchange="applyFilters()"> ★★★★★ 4.5+</label>
+          <label class="filter-opt"><input type="radio" name="rating" value="4" onchange="applyFilters()"> ★★★★ 4.0+</label>
+          <label class="filter-opt"><input type="radio" name="rating" value="3" onchange="applyFilters()"> ★★★ 3.0+</label>
+          <label class="filter-opt"><input type="radio" name="rating" value="0" onchange="applyFilters()" checked> Hamısı</label>
+        </div>
+      </div>
+      <div class="filter-section">
+        <h3 class="filter-title">Xüsusiyyətlər</h3>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" value="wifi" onchange="applyFilters()"> 📶 WiFi</label>
+          <label class="filter-opt"><input type="checkbox" value="parking" onchange="applyFilters()"> 🅿 Parkinq</label>
+          <label class="filter-opt"><input type="checkbox" value="outdoor" onchange="applyFilters()"> 🌿 Açıq ərazi</label>
+          <label class="filter-opt"><input type="checkbox" value="delivery" onchange="applyFilters()"> 🛵 Çatdırılma</label>
+        </div>
+      </div>
+      <button class="btn-outline full-width" onclick="clearFilters()">Filtrləri Sıfırla</button>
+    </div>
+    <div class="explore-main">
+      <div class="explore-toolbar">
+        <div class="sort-bar">
+          <span class="result-count" id="result-count">Loading...</span>
+          <select class="sort-select" onchange="sortPlaces(this.value)">
+            <option value="rating">Reytinqə görə</option>
+            <option value="reviews">Rəy sayına görə</option>
+            <option value="name">Ada görə</option>
+            <option value="new">Yeniliyə görə</option>
+          </select>
+        </div>
+        <div class="view-toggle">
+          <button class="view-btn active" id="grid-btn" onclick="setView('grid')">⊞</button>
+          <button class="view-btn" id="list-btn" onclick="setView('list')">≡</button>
+        </div>
+      </div>
+      <div class="explore-grid" id="explore-grid"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLACE DETAIL PAGE -->
+<div id="page-place-detail" class="page hidden">
+  <div id="place-detail-content"></div>
+</div>
+
+<!-- CATEGORY PAGE -->
+<div id="page-category" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container">
+      <div class="breadcrumb"><a href="#" onclick="showPage('home')">Ana səhifə</a> → <span id="cat-breadcrumb"></span></div>
+      <h1 class="page-title" id="cat-page-title"></h1>
+      <p class="page-sub" id="cat-page-sub"></p>
+    </div>
+  </div>
+  <div class="container">
+    <div class="places-grid" id="cat-grid" style="margin-top:32px"></div>
+  </div>
+</div>
+
+<!-- CITY PAGE -->
+<div id="page-city" class="page hidden">
+  <div id="city-page-content"></div>
+</div>
+
+<!-- SEARCH RESULTS PAGE -->
+<div id="page-search" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container">
+      <h1 class="page-title">Axtarış Nəticələri</h1>
+      <p class="page-sub" id="search-result-label"></p>
+    </div>
+  </div>
+  <div class="container" style="margin-top:32px">
+    <div class="places-grid" id="search-grid"></div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div id="page-profile" class="page hidden">
+  <div class="container" style="padding-top:48px">
+    <div class="profile-layout">
+      <div class="profile-sidebar">
+        <div class="profile-card">
+          <div class="profile-avatar-big" id="profile-avatar-big">U</div>
+          <h2 id="profile-name-display">İstifadəçi</h2>
+          <p class="profile-city" id="profile-city-display">Bakı, Azerbaijan</p>
+          <div class="profile-stats-row">
+            <div class="pstat"><span class="pstat-num" id="ps-reviews">0</span><span class="pstat-label">Rəy</span></div>
+            <div class="pstat"><span class="pstat-num" id="ps-saved">0</span><span class="pstat-label">Saxlanılan</span></div>
+            <div class="pstat"><span class="pstat-num" id="ps-photos">0</span><span class="pstat-label">Foto</span></div>
+          </div>
+          <button class="btn-outline full-width" onclick="showPage('edit-profile')">Profili Düzənlə</button>
+        </div>
+      </div>
+      <div class="profile-main">
+        <div class="profile-tabs">
+          <button class="ptab active" onclick="switchProfileTab('activity')">Fəaliyyət</button>
+          <button class="ptab" onclick="switchProfileTab('reviews')">Rəylərim</button>
+          <button class="ptab" onclick="switchProfileTab('saved')">Saxlanılanlar</button>
+        </div>
+        <div id="profile-tab-content">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h3>Hələ fəaliyyət yoxdur</h3>
+            <p>Məkanları kəşf edin, rəy yazın!</p>
+            <button class="btn-primary" onclick="showPage('explore')">Kəşf et</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BUSINESS DASHBOARD PAGE -->
+<div id="page-business-dashboard" class="page hidden">
+  <div class="biz-dash-layout">
+    <div class="biz-sidebar">
+      <div class="biz-logo-area">
+        <div class="logo-mark">K</div>
+        <span>Biznes Paneli</span>
+      </div>
+      <nav class="biz-nav">
+        <a href="#" class="biz-nav-item active" onclick="switchBizDash('overview')">📊 Ümumi Baxış</a>
+        <a href="#" class="biz-nav-item" onclick="switchBizDash('reviews')">💬 Rəylər</a>
+        <a href="#" class="biz-nav-item" onclick="switchBizDash('analytics')">📈 Analitika</a>
+        <a href="#" class="biz-nav-item" onclick="switchBizDash('profile')">🏢 Profil</a>
+        <a href="#" class="biz-nav-item" onclick="switchBizDash('photos')">📸 Fotolar</a>
+        <a href="#" class="biz-nav-item" onclick="switchBizDash('promotions')">🎯 Promosyonlar</a>
+      </nav>
+    </div>
+    <div class="biz-main">
+      <div class="biz-topbar">
+        <h2 id="biz-dash-title">Ümumi Baxış</h2>
+        <button class="btn-outline" onclick="showPage('home')">← Sayta Qayıt</button>
+      </div>
+      <div id="biz-dash-content">
+        <div class="biz-stats-row">
+          <div class="biz-stat-card">
+            <div class="biz-stat-icon">👁</div>
+            <div class="biz-stat-num">1,248</div>
+            <div class="biz-stat-label">Bu ay baxış</div>
+            <div class="biz-stat-trend up">↑ 12%</div>
+          </div>
+          <div class="biz-stat-card">
+            <div class="biz-stat-icon">💬</div>
+            <div class="biz-stat-num">34</div>
+            <div class="biz-stat-label">Yeni rəylər</div>
+            <div class="biz-stat-trend up">↑ 5%</div>
+          </div>
+          <div class="biz-stat-card">
+            <div class="biz-stat-icon">⭐</div>
+            <div class="biz-stat-num">4.6</div>
+            <div class="biz-stat-label">Orta reytinq</div>
+            <div class="biz-stat-trend neutral">→ 0%</div>
+          </div>
+          <div class="biz-stat-card">
+            <div class="biz-stat-icon">📞</div>
+            <div class="biz-stat-num">89</div>
+            <div class="biz-stat-label">Zəng kliklər</div>
+            <div class="biz-stat-trend down">↓ 3%</div>
+          </div>
+        </div>
+        <div class="biz-recent-reviews">
+          <h3>Son Rəylər</h3>
+          <div id="biz-reviews-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CITIES PAGE -->
+<div id="page-cities" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container">
+      <h1 class="page-title">Şəhərlərimiz</h1>
+      <p class="page-sub">Azərbaycanın 4 şəhərini kəşf edin</p>
+    </div>
+  </div>
+  <div class="container" style="padding-top:48px">
+    <div class="cities-detail-grid">
+      <div class="city-detail-card" onclick="showCityPage('baku')">
+        <div class="city-detail-header baku-header">
+          <h2>Bakı</h2>
+          <span class="city-detail-tag">Paytaxt</span>
+        </div>
+        <div class="city-detail-body">
+          <p>Xəzər dənizinin sahilindəki müasir metropoliten. Alov qüllələrindən Şirvanşahlar sarayına qədər.</p>
+          <div class="city-detail-cats">
+            <span>🍽 Restoran: 480+</span>
+            <span>🌙 Gecə həyatı: 120+</span>
+            <span>🏨 Otel: 150+</span>
+          </div>
+          <button class="btn-primary">Bakını Kəşf et →</button>
+        </div>
+      </div>
+      <div class="city-detail-card" onclick="showCityPage('ganja')">
+        <div class="city-detail-header ganja-header">
+          <h2>Gəncə</h2>
+          <span class="city-detail-tag">İkinci Şəhər</span>
+        </div>
+        <div class="city-detail-body">
+          <p>Nizami Gəncəvinin vətəni. Java xan küçəsi, qədim qala, Göygöl milli parkı yaxınlığında.</p>
+          <div class="city-detail-cats">
+            <span>🍽 Restoran: 120+</span>
+            <span>☕ Kafe: 80+</span>
+            <span>🌿 Aktivliklər: 40+</span>
+          </div>
+          <button class="btn-primary">Gəncəni Kəşf et →</button>
+        </div>
+      </div>
+      <div class="city-detail-card" onclick="showCityPage('sheki')">
+        <div class="city-detail-header sheki-header">
+          <h2>Şəki</h2>
+          <span class="city-detail-tag">Dağ Şəhəri</span>
+        </div>
+        <div class="city-detail-body">
+          <p>İpək yolunun qədim karvansarası. Şəki xanı sarayı, şəbəkə sənəti, Şəki halvası məşhurdur.</p>
+          <div class="city-detail-cats">
+            <span>🏨 Otel: 35+</span>
+            <span>🍵 Çayxana: 45+</span>
+            <span>🎨 Sənətkarlıq: 20+</span>
+          </div>
+          <button class="btn-primary">Şəkini Kəşf et →</button>
+        </div>
+      </div>
+      <div class="city-detail-card" onclick="showCityPage('lankaran')">
+        <div class="city-detail-header lankaran-header">
+          <h2>Lənkəran</h2>
+          <span class="city-detail-tag">Cənubi Şəhər</span>
+        </div>
+        <div class="city-detail-body">
+          <p>Subtropik iqlim, çay plantasiyaları, Xəzər sahili. Lənkəran balığı və Talış mətbəxi məşhurdur.</p>
+          <div class="city-detail-cats">
+            <span>🍽 Restoran: 80+</span>
+            <span>🏖 Çimərliklər: 15+</span>
+            <span>☕ Çayxana: 60+</span>
+          </div>
+          <button class="btn-primary">Lənkəranı Kəşf et →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES PAGE -->
+<div id="page-categories" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container">
+      <h1 class="page-title">Kateqoriyalar</h1>
+    </div>
+  </div>
+  <div class="container" style="padding-top:48px">
+    <div class="big-cat-grid">
+      <div class="big-cat-card" onclick="showCategoryPage('restaurant')">
+        <div class="big-cat-icon">🍽</div>
+        <h3>Restoranlar</h3>
+        <p>Azerbaycan mətbəxindən tutmuş dünya mətbəxinə</p>
+        <span class="big-cat-count">480+ məkan</span>
+      </div>
+      <div class="big-cat-card" onclick="showCategoryPage('cafe')">
+        <div class="big-cat-icon">☕</div>
+        <h3>Kafe & Çayxana</h3>
+        <p>Dostlarla çay içmək üçün ən yaxşı yerler</p>
+        <span class="big-cat-count">320+ məkan</span>
+      </div>
+      <div class="big-cat-card" onclick="showCategoryPage('hotel')">
+        <div class="big-cat-icon">🏨</div>
+        <h3>Otellər</h3>
+        <p>Büdcədən lükse geniş seçim</p>
+        <span class="big-cat-count">180+ məkan</span>
+      </div>
+      <div class="big-cat-card" onclick="showCategoryPage('nightlife')">
+        <div class="big-cat-icon">🎵</div>
+        <h3>Gecə Həyatı</h3>
+        <p>Klublar, barlar, canlı musiqi</p>
+        <span class="big-cat-count">120+ məkan</span>
+      </div>
+      <div class="big-cat-card" onclick="showCategoryPage('kids')">
+        <div class="big-cat-icon">🎢</div>
+        <h3>Uşaq Məkanları</h3>
+        <p>Körpələr üçün əyləncə parkları</p>
+        <span class="big-cat-count">90+ məkan</span>
+      </div>
+      <div class="big-cat-card" onclick="showCategoryPage('football')">
+        <div class="big-cat-icon">⚽</div>
+        <h3>Futbol & İdman</h3>
+        <p>Mərc oynayın, oyunları izləyin</p>
+        <span class="big-cat-count">75+ məkan</span>
+      </div>
+      <div class="big-cat-card" onclick="showCategoryPage('cinema')">
+        <div class="big-cat-icon">🎬</div>
+        <h3>Kinolar</h3>
+        <p>Ən yeni filmlər büyük ekranda</p>
+        <span class="big-cat-count">25+ məkan</span>
+      </div>
+      <div class="big-cat-card" onclick="showCategoryPage('carwash')">
+        <div class="big-cat-icon">🚗</div>
+        <h3>Avtoyuma</h3>
+        <p>Əl yuma, avtomatik, detal yuma</p>
+        <span class="big-cat-count">150+ məkan</span>
+      </div>
+      <div class="big-cat-card" onclick="showCategoryPage('family')">
+        <div class="big-cat-icon">👨‍👩‍👧</div>
+        <h3>Ailə Məkanları</h3>
+        <p>Ailə ilə xoş vaxt keçirin</p>
+        <span class="big-cat-count">200+ məkan</span>
+      </div>
+      <div class="big-cat-card" onclick="showCategoryPage('activities')">
+        <div class="big-cat-icon">🏄</div>
+        <h3>Aktivliklər</h3>
+        <p>Hike, su idmanı, macəra</p>
+        <span class="big-cat-count">140+ məkan</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOP RATED PAGE -->
+<div id="page-top-rated" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container">
+      <h1 class="page-title">Ən Yüksək Reytinqli Məkanlar</h1>
+    </div>
+  </div>
+  <div class="container" style="padding-top:32px">
+    <div class="places-grid" id="top-rated-grid"></div>
+  </div>
+</div>
+
+<!-- SAVED PAGE -->
+<div id="page-saved" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container"><h1 class="page-title">Saxlanılan Məkanlar</h1></div>
+  </div>
+  <div class="container" style="padding-top:32px">
+    <div class="places-grid" id="saved-grid">
+      <div class="empty-state">
+        <div class="empty-icon">🔖</div>
+        <h3>Hələ saxlanılan məkan yoxdur</h3>
+        <p>Bəyəndiyiniz məkanları qeyd edin</p>
+        <button class="btn-primary" onclick="showPage('explore')">Kəşf et</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MY REVIEWS PAGE -->
+<div id="page-my-reviews" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container"><h1 class="page-title">Mənim Rəylərim</h1></div>
+  </div>
+  <div class="container" style="padding-top:32px">
+    <div id="my-reviews-content">
+      <div class="empty-state">
+        <div class="empty-icon">✍️</div>
+        <h3>Hələ rəy yazmamısınız</h3>
+        <p>Getdiyiniz məkanlar haqqında rəy yazın</p>
+        <button class="btn-primary" onclick="showPage('explore')">Məkan Tap</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="page-about" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container"><h1 class="page-title">Haqqımızda</h1></div>
+  </div>
+  <div class="container about-content">
+    <div class="about-hero-text">
+      <div class="version-dot"><span class="dot-orange"></span><span class="dot-label">BİZİM HİKAYƏMİZ</span></div>
+      <h2>Azərbaycanın Kəşfiyyat Platforması</h2>
+      <p>Kesf, 2024-cü ildə Bakıda yaradılmış yerli bir platformadır. Məqsədimiz sadədir: Azərbaycanda insanların ən yaxşı yerləri tapmalarına kömək etmək.</p>
+      <p>Restorandan kino zallarına, çayxanalardan gecə klublarına qədər — hər şeyi bir yerdə toplayırıq.</p>
+    </div>
+    <div class="about-stats">
+      <div class="about-stat"><span class="big-num">2,400+</span><span>Məkan</span></div>
+      <div class="about-stat"><span class="big-num">18,000+</span><span>Rəy</span></div>
+      <div class="about-stat"><span class="big-num">4</span><span>Şəhər</span></div>
+      <div class="about-stat"><span class="big-num">2024</span><span>Quruluş ili</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT PAGE -->
+<div id="page-contact" class="page hidden">
+  <div class="page-header-bar">
+    <div class="container"><h1 class="page-title">Əlaqə</h1></div>
+  </div>
+  <div class="container" style="padding-top:48px;max-width:600px">
+    <input type="text" class="form-input" placeholder="Adınız">
+    <input type="email" class="form-input" placeholder="E-poçt">
+    <input type="text" class="form-input" placeholder="Mövzu">
+    <textarea class="form-input form-textarea" placeholder="Mesajınız..."></textarea>
+    <button class="btn-primary" onclick="showToast('Mesajınız göndərildi! Tezliklə cavab verəcəyik.')">Göndər</button>
+  </div>
+</div>
+
+<!-- PRIVACY, TERMS, FORGOT, ADVERTISE, EDIT PROFILE - simple stubs -->
+<div id="page-privacy" class="page hidden">
+  <div class="page-header-bar"><div class="container"><h1 class="page-title">Gizlilik Siyasəti</h1></div></div>
+  <div class="container static-page"><p>Kesf, istifadəçilərin məlumatlarını qorumağı prioritet hesab edir. Toplanan məlumatlar yalnız platformanın fəaliyyəti üçün istifadə edilir. Üçüncü tərəflərlə paylaşılmır.</p></div>
+</div>
+<div id="page-terms" class="page hidden">
+  <div class="page-header-bar"><div class="container"><h1 class="page-title">İstifadə Şərtləri</h1></div></div>
+  <div class="container static-page"><p>Kesf platformasından istifadə edərək siz bu şərtləri qəbul etmiş olursunuz. Rəylər həqiqi təcrübələrə əsaslanmalıdır. Saxta rəylər qadağandır.</p></div>
+</div>
+<div id="page-forgot" class="page hidden">
+  <div class="container" style="padding-top:80px;max-width:400px">
+    <h2>Şifrəni Sıfırla</h2>
+    <p>E-poçt ünvanınızı daxil edin, sıfırlama linki göndərəcəyik.</p>
+    <input type="email" class="form-input" placeholder="E-poçt ünvanı">
+    <button class="btn-primary full-width" onclick="showToast('Sıfırlama linki göndərildi!')">Link Göndər</button>
+  </div>
+</div>
+<div id="page-advertise" class="page hidden">
+  <div class="page-header-bar"><div class="container"><h1 class="page-title">Reklam</h1></div></div>
+  <div class="container static-page">
+    <h3>Kesf ilə işletmənizi böyüdün</h3>
+    <p>Öne çıxan sıralamalarda görünün, kampaniyalar keçirin. Əlaqə üçün: reklam@kesf.az</p>
+    <button class="btn-primary" onclick="showPage('contact')">Bizimlə əlaqə saxlayın</button>
+  </div>
+</div>
+<div id="page-edit-profile" class="page hidden">
+  <div class="page-header-bar"><div class="container"><h1 class="page-title">Profili Düzənlə</h1></div></div>
+  <div class="container" style="padding-top:48px;max-width:500px">
+    <input type="text" class="form-input" placeholder="Ad" id="edit-name">
+    <input type="text" class="form-input" placeholder="Soyad">
+    <input type="email" class="form-input" placeholder="E-poçt">
+    <select class="form-input">
+      <option>Bakı</option><option>Gəncə</option><option>Şəki</option><option>Lənkəran</option>
+    </select>
+    <button class="btn-primary" onclick="saveProfile()">Yadda saxla</button>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
